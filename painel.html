@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Jacob Lanches — Caixa & Cozinha</title>
+    <link rel="icon" type="image/jpeg" href="./logo.jpg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-4 sm:p-6">
+
+<!-- Reprodutor de áudio escondido -->
+<audio id="som-alarme" src="./img/sompedido.wav" preload="auto"></audio>
+
+
+    <div class="max-w-6xl mx-auto">
+        <!-- CABEÇALHO UNIFORME E ESPAÇADO -->
+        <div class="bg-white p-4 rounded-xl shadow-md mb-6 flex flex-col lg:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <img src="./img/logo.jpg" alt="Logo Jacob Lanches" class="w-12 h-12 rounded-full object-cover border-2 border-amber-500 shadow-sm shrink-0">
+                <h1 class="text-xl font-extrabold text-amber-600 m-0">
+                    Jacob Lanches — Painel de Pedidos
+                </h1>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 justify-center lg:justify-end">
+                <button id="btn-som" type="button" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2.5 rounded-lg text-sm font-medium transition border border-gray-300 shadow-sm flex items-center gap-2">
+                    🔇 Clique aqui para ativar o Som
+                </button>
+
+                <button id="btn-pedidos-ativos" type="button" class="bg-amber-50 hover:bg-amber-100 text-amber-900 px-4 py-2.5 rounded-lg text-sm font-medium transition border border-amber-200 shadow-sm flex items-center gap-2">
+                    📋 Pedidos Ativos
+                </button>
+
+                <button id="btn-historico" type="button" class="bg-blue-50 hover:bg-blue-100 text-blue-900 px-4 py-2.5 rounded-lg text-sm font-medium transition border border-blue-200 shadow-sm flex items-center gap-2">
+                    📜 Fechamento de Caixa
+                </button>
+
+                <button id="btn-zerar-numeracao" type="button" class="bg-purple-50 hover:bg-purple-100 text-purple-800 px-4 py-2.5 rounded-lg text-sm font-medium transition border border-purple-200 shadow-sm flex items-center gap-2">
+                    🔄 Reiniciar Numeração
+                </button>
+
+                <div id="status-conexao" class="bg-green-50 text-green-800 px-4 py-2.5 rounded-lg text-sm font-medium border border-green-200 shadow-sm flex items-center gap-2">
+                    🟢 Online (Tempo Real)
+                </div>
+
+                <button id="btn-gerenciar-cardapio" type="button" class="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2.5 rounded-lg text-sm font-medium transition shadow-sm flex items-center gap-2">
+                    ⚙️ Gerenciar Cardápio e Preços
+                </button>
+            </div>
+        </div>
+
+        <!-- ÁREA PRINCIPAL DINÂMICA -->
+        <div id="lista-pedidos"></div>
+    </div>
+
+    <script src="./painel.js"></script>
+</body>
+</html>

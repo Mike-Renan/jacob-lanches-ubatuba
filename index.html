@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jacob Lanches — Pedidos Online</title>
+    <link rel="icon" type="image/jpeg" href="./logo.jpg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-amber-50 min-h-screen text-gray-800">
+
+    <header class="bg-amber-600 text-white shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-5 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div class="flex items-center gap-3.5">
+                <img src="./img/logo.jpg" alt="Logo Jacob Lanches" class="w-14 h-14 rounded-full object-cover border-2 border-amber-200 shadow-md shrink-0">
+                <div>
+                    <h1 class="text-2xl font-extrabold tracking-tight">Jacob Lanches</h1>
+                    <p class="text-amber-100 text-sm">Lanches artesanais, porções e bebidas em Ubatuba</p>
+                </div>
+            </div>
+            <span class="bg-amber-700 text-amber-50 text-xs font-semibold px-3 py-1.5 rounded-full">
+                ⚡ Pedido Rápido
+            </span>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 py-6">
+
+        <!-- TELA DE RASTREIO DO PEDIDO -->
+        <div id="telaRastreio" style="display: none;" class="bg-white rounded-2xl shadow-lg p-6 border border-amber-200">
+            <div class="flex justify-between items-center border-b pb-4 mb-5">
+                <h2 class="text-xl font-bold text-gray-900">Acompanhe seu Pedido</h2>
+                <span id="numeroPedidoCliente" class="bg-amber-100 text-amber-800 font-extrabold px-3 py-1 rounded-lg text-lg">#1</span>
+            </div>
+
+            <div class="space-y-3" id="lista-etapas-rastreio">
+                <div id="status-pendente" class="p-3 rounded-r-lg border-l-4 border-gray-300 text-gray-400">
+                    ⏳ Pedido Recebido — Aguardando confirmação da cozinha
+                </div>
+                <div id="status-preparando" class="p-3 rounded-r-lg border-l-4 border-gray-300 text-gray-400">
+                    🍔 Em Preparação — Seu lanche está sendo montado na chapa
+                </div>
+                <div id="status-entrega" class="p-3 rounded-r-lg border-l-4 border-gray-300 text-gray-400">
+                    🛵 Saiu para Entrega — A caminho do seu endereço
+                </div>
+                <div id="status-concluido" class="p-3 rounded-r-lg border-l-4 border-gray-300 text-gray-400">
+                    ✅ Concluído / Entregue
+                </div>
+            </div>
+        </div>
+
+        <!-- FORMULÁRIO DE PEDIDO -->
+        <form id="lanchesOrderForm" class="bg-white rounded-2xl shadow-lg p-6 border border-amber-100 space-y-6">
+
+            <!-- Tipo de Pedido -->
+            <div>
+                <label class="block text-sm font-bold text-gray-700 mb-2">Como deseja receber?</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="flex items-center gap-2 p-3 border rounded-xl cursor-pointer bg-amber-50/60 hover:bg-amber-100/60 transition">
+                        <input type="radio" name="tipo_pedido" value="entrega" checked class="accent-amber-600">
+                        <span class="font-semibold text-sm">🛵 Entrega (Delivery)</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-3 border rounded-xl cursor-pointer bg-amber-50/60 hover:bg-amber-100/60 transition">
+                        <input type="radio" name="tipo_pedido" value="retirada" class="accent-amber-600">
+                        <span class="font-semibold text-sm">🏪 Retirada no Balcão</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Dados do Cliente -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="clientName" class="block text-sm font-semibold text-gray-700 mb-1">Seu Nome *</label>
+                    <input type="text" id="clientName" required placeholder="Ex: Lucas Silva"
+                        class="w-full p-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none">
+                </div>
+                <div>
+                    <label for="clientPhone" class="block text-sm font-semibold text-gray-700 mb-1">WhatsApp / Telefone *</label>
+                    <input type="tel" id="clientPhone" required placeholder="(12) 99999-9999"
+                        class="w-full p-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none">
+                </div>
+            </div>
+
+            <!-- Endereço -->
+            <div id="secao-endereco" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="clientAddress" class="block text-sm font-semibold text-gray-700 mb-1">Rua e Número *</label>
+                    <input type="text" id="clientAddress" required placeholder="Ex: Rua Capitão Felipe, 120"
+                        class="w-full p-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none">
+                </div>
+                <div>
+                    <label for="clientNeighborhood" class="block text-sm font-semibold text-gray-700 mb-1">Bairro (Ubatuba) *</label>
+                    <input type="text" id="clientNeighborhood" required placeholder="Ex: Ipiranguinha, Centro..."
+                        class="w-full p-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none">
+                    <p id="textoTaxaEntrega" class="text-xs mt-1 text-gray-500">Digite o bairro para calcular a taxa de entrega</p>
+                </div>
+            </div>
+
+            <!-- Quantidade de Itens -->
+            <div>
+                <label for="itemQuantity" class="block text-sm font-semibold text-gray-700 mb-1">Quantidade de Itens / Lanches</label>
+                <input type="number" id="itemQuantity" min="1" max="20" value="1"
+                    class="w-28 p-2.5 border border-gray-300 rounded-xl font-bold focus:ring-2 focus:ring-amber-500 outline-none">
+            </div>
+
+            <!-- Container Dinâmico de Itens -->
+            <div id="containerItensDinamicos"></div>
+
+            <!-- Bebida Extra -->
+            <div>
+                <label for="itemBebida" class="block text-sm font-semibold text-gray-700 mb-1">Bebida Extra (Opcional)</label>
+                <select id="itemBebida" class="w-full p-2.5 border border-gray-300 rounded-xl bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                    <option value="Sem Bebida" data-preco="0">Sem bebida extra</option>
+                    <option value="Coca-Cola Lata 350ml" data-preco="6">Coca-Cola Lata 350ml - R$ 6,00</option>
+                    <option value="Guaraná Antarctica Lata 350ml" data-preco="6">Guaraná Antarctica Lata 350ml - R$ 6,00</option>
+                    <option value="Coca-Cola 2 Litros" data-preco="15">Coca-Cola 2 Litros - R$ 15,00</option>
+                    <option value="Suco Natural 500ml" data-preco="10">Suco Natural 500ml - R$ 10,00</option>
+                </select>
+            </div>
+
+            <!-- Observações -->
+            <div>
+                <label for="itemObservacao" class="block text-sm font-semibold text-gray-700 mb-1">Observações Gerais</label>
+                <textarea id="itemObservacao" rows="2" placeholder="Ex: Sem cebola, ponto da carne bem passado, troco para R$ 50..."
+                    class="w-full p-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
+            </div>
+
+            <!-- Pagamento -->
+            <div>
+                <label for="paymentMethod" class="block text-sm font-semibold text-gray-700 mb-1">Forma de Pagamento *</label>
+                <select id="paymentMethod" required class="w-full p-2.5 border border-gray-300 rounded-xl bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                    <option value="Pix">Pix</option>
+                    <option value="Cartão na Entrega">Cartão na Entrega</option>
+                    <option value="Dinheiro">Dinheiro</option>
+                </select>
+
+                <div id="areaPix" style="display: block;" class="mt-3 p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-sm">
+                    <p class="font-bold text-amber-900">Chave Pix Jacob Lanches: <span class="underline">00.000.000/0001-00</span></p>
+                    <p class="text-gray-700 mt-1">Valor a transferir: <strong>R$ <span id="valorPixExibicao">0,00</span></strong></p>
+                </div>
+            </div>
+
+            <!-- Total e Enviar -->
+            <div class="bg-gray-900 text-white p-4 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div>
+                    <span class="text-xs uppercase tracking-wider text-gray-400">Total do Pedido</span>
+                    <p class="text-2xl font-extrabold text-amber-400">R$ <span id="valorTotalExibicao">0,00</span></p>
+                </div>
+                <button type="submit" class="btn-checkout w-full sm:w-auto bg-amber-500 hover:bg-amber-400 text-gray-950 font-extrabold px-6 py-3.5 rounded-xl shadow-md transition cursor-pointer">
+                    <span>Enviar Pedido</span>
+                </button>
+            </div>
+
+        </form>
+    </main>
+
+    <script src="./script.js"></script>
+</body>
+</html>
