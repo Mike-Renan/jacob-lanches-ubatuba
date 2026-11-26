@@ -371,45 +371,7 @@ function imprimirPedido(pedido, numeroDiario) {
     setTimeout(() => { janela.print(); janela.close(); }, 500);
 }
 
-let audioCtxJacob = null;
 let somDesbloqueadoJacob = false;
-
-function tocarBipSintetico() {
-    try {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContext) return;
-
-        if (!audioCtxJacob) {
-            audioCtxJacob = new AudioContext();
-        }
-        if (audioCtxJacob.state === 'suspended') {
-            audioCtxJacob.resume();
-        }
-
-        const agora = audioCtxJacob.currentTime;
-        [0, 0.25, 0.5].forEach((offset) => {
-            const osc = audioCtxJacob.createOscillator();
-            const gain = audioCtxJacob.createGain();
-
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(880, agora + offset);
-
-            gain.gain.setValueAtTime(0.001, agora + offset);
-            gain.gain.exponentialRampToValueAtTime(0.35, agora + offset + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, agora + offset + 0.18);
-
-            osc.connect(gain);
-            gain.connect(audioCtxJacob.destination);
-
-            osc.start(agora + offset);
-            osc.stop(agora + offset + 0.2);
-        });
-    } catch (e) {
-        console.error("Erro no Web Audio:", e);
-    }
-}
-
-
 
 function desbloquearSom() {
     somDesbloqueadoJacob = true;

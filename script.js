@@ -20,7 +20,13 @@ function normalizarTexto(texto) {
 // ==========================================
 const SUPABASE_URL = 'https://eksgctmjzrghhdkitdpu.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_RIYsPZYw9w7YoD1WHAfldw_4X6J9G3W';
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false
+    }
+});
 
 let catalogoItens = [];
 let valorFinalTotal = 0;
@@ -33,7 +39,7 @@ async function carregarCardapioDoBanco() {
         .or('ativo.eq.true,ativo.is.null')
         .order('nome', { ascending: true });
 
-    if (!error && data) {
+    if (!error && Array.isArray(data)) {
         catalogoItens = data;
     }
 
@@ -61,25 +67,34 @@ window.alternarTipoPedido = function() {
         if (secaoEndereco) secaoEndereco.style.display = 'none';
         if (inputEndereco) {
             inputEndereco.required = false;
-            if (!inputEndereco.dataset.valorAntigo) inputEndereco.dataset.valorAntigo = inputEndereco.value;
+            if (inputEndereco.value && inputEndereco.value !== 'Retirada no Balcão') {
+                inputEndereco.dataset.valorAntigo = inputEndereco.value;
+            }
             inputEndereco.value = 'Retirada no Balcão';
         }
         if (inputBairro) {
             inputBairro.required = false;
-            if (!inputBairro.dataset.valorAntigo) inputBairro.dataset.valorAntigo = inputBairro.value;
+            if (inputBairro.value && inputBairro.value !== 'Balcão') {
+                inputBairro.dataset.valorAntigo = inputBairro.value;
+            }
             inputBairro.value = 'Balcão';
         }
     } else {
         if (secaoEndereco) secaoEndereco.style.display = 'grid';
         if (inputEndereco) {
             inputEndereco.required = true;
-            inputEndereco.value = inputEndereco.dataset.valorAntigo || '';
+            if (inputEndereco.value === 'Retirada no Balcão') {
+                inputEndereco.value = inputEndereco.dataset.valorAntigo || '';
+            }
         }
         if (inputBairro) {
             inputBairro.required = true;
-            inputBairro.value = inputBairro.dataset.valorAntigo || '';
+            if (inputBairro.value === 'Balcão') {
+                inputBairro.value = inputBairro.dataset.valorAntigo || '';
+            }
         }
     }
+
     if (typeof window.calcularTotalGeral === 'function') {
         window.calcularTotalGeral();
     }
@@ -90,9 +105,20 @@ document.addEventListener("DOMContentLoaded", function() {
     const containerItens = document.getElementById('containerItensDinamicos');
     const selectBebida = document.getElementById('itemBebida');
     const inputBairro = document.getElementById('clientNeighborhood');
+    const selectPagamento = document.getElementById('paymentMethod');
     const spanTotal = document.getElementById('valorTotalExibicao');
     const exibicaoPix = document.getElementById('valorPixExibicao');
     const spanTaxaVisual = document.getElementById('textoTaxaEntrega');
+
+    document.querySelectorAll('input[name="tipo_pedido"]').forEach(radio => {
+        radio.addEventListener('change', window.alternarTipoPedido);
+    });
+    window.alternarTipoPedido();
+
+    if (selectPagamento) {
+        selectPagamento.addEventListener('change', verificarPix);
+        verificarPix();
+    }
 
     window.gerarCamposDeItens = function() {
         if (!containerItens || !inputQuantidade) return;
@@ -232,15 +258,19 @@ document.addEventListener("DOMContentLoaded", function() {
             if (data.status === 'concluido') {
                 localStorage.removeItem('meuPedidoJacobLanches');
                 if (!document.getElementById('btnNovoPedido')) {
-                    telaRastreio.innerHTML += `
-                        <div class="text-center mt-6">
-                            <p class="text-green-600 font-bold mb-3">Seu pedido foi concluído! Bom apetite no Jacob Lanches!</p>
-                            <button id="btnNovoPedido" onclick="localStorage.removeItem('meuPedidoJacobLanches'); window.location.reload();"
-                                class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl cursor-pointer">
-                                Fazer Novo Pedido
-                            </button>
-                        </div>
+                    const blocoFinal = document.createElement('div');
+                    blocoFinal.className = "text-center mt-6";
+                    blocoFinal.innerHTML = `
+                        <p class="text-green-600 font-bold mb-3">Seu pedido foi concluído! Bom apetite no Jacob Lanches!</p>
+                        <button id="btnNovoPedido" type="button" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl cursor-pointer">
+                            Fazer Novo Pedido
+                        </button>
                     `;
+                    telaRastreio.appendChild(blocoFinal);
+                    blocoFinal.querySelector('#btnNovoPedido').addEventListener('click', () => {
+                        localStorage.removeItem('meuPedidoJacobLanches');
+                        window.location.reload();
+                    });
                 }
             } else {
                 supabaseClient.channel('rastreio-jacob-' + id)
@@ -252,15 +282,19 @@ document.addEventListener("DOMContentLoaded", function() {
                         if (novoStatus === 'concluido') {
                             localStorage.removeItem('meuPedidoJacobLanches');
                             if (!document.getElementById('btnNovoPedido')) {
-                                telaRastreio.innerHTML += `
-                                    <div class="text-center mt-6">
-                                        <p class="text-green-600 font-bold mb-3">Seu pedido foi concluído! Bom apetite no Jacob Lanches!</p>
-                                        <button id="btnNovoPedido" onclick="localStorage.removeItem('meuPedidoJacobLanches'); window.location.reload();"
-                                            class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl cursor-pointer">
-                                            Fazer Novo Pedido
-                                        </button>
-                                    </div>
+                                const blocoFinal = document.createElement('div');
+                                blocoFinal.className = "text-center mt-6";
+                                blocoFinal.innerHTML = `
+                                    <p class="text-green-600 font-bold mb-3">Seu pedido foi concluído! Bom apetite no Jacob Lanches!</p>
+                                    <button id="btnNovoPedido" type="button" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl cursor-pointer">
+                                        Fazer Novo Pedido
+                                    </button>
                                 `;
+                                telaRastreio.appendChild(blocoFinal);
+                                blocoFinal.querySelector('#btnNovoPedido').addEventListener('click', () => {
+                                    localStorage.removeItem('meuPedidoJacobLanches');
+                                    window.location.reload();
+                                });
                             }
                         }
                     }).subscribe();
@@ -275,11 +309,15 @@ document.addEventListener("DOMContentLoaded", function() {
         form.addEventListener('submit', async function(event) {
             event.preventDefault();
 
+            const tipoPedidoEl = document.querySelector('input[name="tipo_pedido"]:checked');
+            const ehRetirada = tipoPedidoEl && tipoPedidoEl.value === 'retirada';
+
             const nomeCliente = document.getElementById('clientName').value.trim();
             const telefoneCliente = document.getElementById('clientPhone')?.value.trim() || '';
             const quantidade = document.getElementById('itemQuantity').value;
-            const endereco = document.getElementById('clientAddress').value.trim();
-            const bairro = document.getElementById('clientNeighborhood').value.trim();
+            const endereco = ehRetirada ? 'Retirada no Balcão' : document.getElementById('clientAddress').value.trim();
+            const bairro = ehRetirada ? 'Balcão' : document.getElementById('clientNeighborhood').value.trim();
+            const taxaFinal = ehRetirada ? 0 : taxaEntregaAtual;
             const formaPagamento = document.getElementById('paymentMethod').value;
 
             let itensArray = [];
@@ -325,7 +363,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 observacao: obs,
                 endereco: endereco,
                 bairro: bairro,
-                taxa_entrega: taxaEntregaAtual,
+                taxa_entrega: taxaFinal,
                 forma_pagamento: formaPagamento,
                 valor_total: valorFinalTotal,
                 status: 'pendente',
