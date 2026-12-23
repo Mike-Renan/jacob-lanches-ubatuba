@@ -1,22 +1,135 @@
 // ==========================================
-// 1. TABELA DE TAXAS DE ENTREGA (UBATUBA)
+// 1. TABELA DE TAXAS DE ENTREGA (UBATUBA - JACOB LANCHES)
 // ==========================================
 const tabelaTaxasEntrega = {
-    "ipiranguinha": 5, "vale do sol": 5, "parque dos ministerios": 6, "morro das mocas": 7,
-    "cachoeira dos macacos": 10, "figueira": 10, "colonia": 15, "emdurb": 10, "sitieto": 15,
-    "cdhu": 6, "marafunda": 7, "bela vista": 7, "mato dentro": 8, "jd carolina": 7,
-    "monte valerio": 13, "ressaca": 10, "centro": 10, "silop": 10, "umuarama": 10,
-    "sumare": 10, "anchieta": 10, "estufa 1": 10, "estufa 2": 10, "itagua": 10,
-    "pq vivamar": 10, "praia grande": 15, "tenorio": 15, "acarau": 10, "pedreira alta": 10,
-    "pedreira baixa": 10, "pereque acu": 10, "taquaral": 13, "angelin": 13, "usina velha": 10, "sesmaria": 15
+    "silop": 5,
+    "umuarama": 5,
+    "sumare": 5,
+    "barra dos pescadores": 5,
+
+    "mato dentro": 10,
+    "cdhu": 10,
+    "jd carolina": 10,
+    "jd samambaia": 10,
+    "jd samanbaia": 10,
+    "bela vista": 10,
+    "marafunda": 10,
+
+    "ipiranguinha": 10,
+    "morro das mocas": 10,
+    "vale do sol": 10,
+    "pq dos ministerios": 10,
+    "parque dos ministerios": 10,
+
+    "cachoeira dos macacos": 15,
+
+    "horto": 25,
+    "pe da serra": 25,
+    "figueira": 25,
+    "jipao": 25,
+    "pipoca": 25,
+    "colonia": 25,
+    "emdurb": 25,
+
+    "pereque acu": 8,
+
+    "taquaral": 13,
+    "angelin": 13,
+    "sumidouro": 13,
+
+    "pedreira alta": 10,
+    "pedreira baixa": 10,
+    "usina velha": 10,
+    "ressaca": 10,
+
+    "casanga": 30,
+    "itamambuca": 30,
+
+    "praia vermelha": 20,
+    "barra seca": 20,
+
+    "itagua": 10,
+    "acarau": 10,
+
+    "estufa 1": 10,
+    "estufa i": 10,
+    "estufa 2": 10,
+    "estufa ii": 10,
+
+    "sesmaria": 15,
+
+    "praia grande": 15,
+    "tenorio": 15,
+
+    "toninhas": 20,
+
+    "enseada": 30,
+    "pereque mirim": 30,
+
+    "pq vivamar": 10,
+    "monte valerio": 15
 };
+
+const WHATSAPP_JACOB = '5512996762008';
+const CHAVE_PIX_JACOB = '12991870761';
 
 function normalizarTexto(texto) {
     return texto ? texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim() : "";
 }
 
+function formatarNomeBairro(chave) {
+    const especiais = {
+        "silop": "SILOP",
+        "cdhu": "CDHU",
+        "jd carolina": "Jd. Carolina",
+        "jd samambaia": "Jd. Samambaia",
+        "jd samanbaia": "Jd. Samambaia",
+        "pq dos ministerios": "Pq. dos Ministérios",
+        "parque dos ministerios": "Pq. dos Ministérios",
+        "pe da serra": "Pé da Serra",
+        "emdurb": "EMDURB",
+        "estufa 1": "Estufa I",
+        "estufa i": "Estufa I",
+        "estufa 2": "Estufa II",
+        "estufa ii": "Estufa II",
+        "pq vivamar": "Pq. Vivamar"
+    };
+    if (especiais[chave]) return especiais[chave];
+    return chave.replace(/\b\w/g, l => l.toUpperCase());
+}
+
+function montarLinkComprovanteZap(numeroComanda, nomeCliente, valor, titularPix) {
+    const titularLinha = titularPix ? `\n*Titular do Pix:* ${titularPix}` : '';
+    const msg =
+        `Olá! Segue o comprovante do *Pedido #${numeroComanda}* (Jacob Lanches).\n` +
+        `*Cliente:* ${nomeCliente}${titularLinha}\n` +
+        `*Valor:* R$ ${Number(valor || 0).toFixed(2).replace('.', ',')}`;
+    return `https://wa.me/${WHATSAPP_JACOB}?text=${encodeURIComponent(msg)}`;
+}
+
+function exibirBotaoNovoPedido(telaRastreio) {
+    if (!telaRastreio || document.getElementById('btnNovoPedido')) return;
+
+    const blocoFinal = document.createElement('div');
+    blocoFinal.className = "text-center mt-6 pt-4 border-t border-gray-200";
+    blocoFinal.innerHTML = `
+        <p class="text-green-600 font-bold mb-3">Seu pedido foi concluído! Bom apetite no Jacob Lanches!</p>
+        <button id="btnNovoPedido" type="button" class="w-full sm:w-auto px-6 py-3 bg-amber-600 hover:bg-amber-700 text-white font-extrabold rounded-xl shadow cursor-pointer transition">
+            🍔 Fazer Novo Pedido
+        </button>
+    `;
+
+    blocoFinal.querySelector('#btnNovoPedido').addEventListener('click', () => {
+        localStorage.removeItem('meuPedidoJacobLanches');
+        localStorage.removeItem('pixPendenteJacobLanches');
+        window.location.reload();
+    });
+
+    telaRastreio.appendChild(blocoFinal);
+}
+
 // ==========================================
-// 2. CONEXÃO SUPABASE (NOVO PROJETO JACOB LANCHES)
+// 2. CONEXÃO SUPABASE (JACOB LANCHES)
 // ==========================================
 const SUPABASE_URL = 'https://eksgctmjzrghhdkitdpu.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_RIYsPZYw9w7YoD1WHAfldw_4X6J9G3W';
@@ -52,7 +165,7 @@ function verificarPix() {
     const metodo = document.getElementById('paymentMethod')?.value;
     const areaPix = document.getElementById('areaPix');
     if (areaPix) {
-        areaPix.style.display = (metodo === 'Pix') ? 'block' : 'none';
+        areaPix.style.display = (metodo === 'Pix' || (metodo && metodo.toLowerCase().includes('pix'))) ? 'block' : 'none';
     }
 }
 
@@ -90,7 +203,9 @@ window.alternarTipoPedido = function() {
         if (inputBairro) {
             inputBairro.required = true;
             if (inputBairro.value === 'Balcão') {
-                inputBairro.value = inputBairro.dataset.valorAntigo || '';
+                inputBairro.value = (inputBairro.dataset.valorAntigo && inputBairro.dataset.valorAntigo !== 'Balcão')
+                    ? inputBairro.dataset.valorAntigo
+                    : '';
             }
         }
     }
@@ -109,6 +224,53 @@ document.addEventListener("DOMContentLoaded", function() {
     const spanTotal = document.getElementById('valorTotalExibicao');
     const exibicaoPix = document.getElementById('valorPixExibicao');
     const spanTaxaVisual = document.getElementById('textoTaxaEntrega');
+    const spanTaxaResumo = document.getElementById('textoTaxaEntregaResumo');
+
+    document.getElementById('btnCopiarPix')?.addEventListener('click', async () => {
+        const chave = document.getElementById('chavePixTexto')?.textContent.trim() || CHAVE_PIX_JACOB;
+        try {
+            await navigator.clipboard.writeText(chave);
+            alert('Chave Pix copiada!');
+        } catch {
+            alert('Copie a chave manualmente: ' + chave);
+        }
+    });
+
+    function popularSelectBairros() {
+        if (!inputBairro || inputBairro.tagName !== 'SELECT') return;
+        const valorAtual = inputBairro.value;
+
+        inputBairro.innerHTML = `<option value="" disabled selected>Selecione o bairro...</option>`;
+
+        const chavesUnicas = new Map();
+        Object.entries(tabelaTaxasEntrega).forEach(([chave, taxa]) => {
+            const rotulo = formatarNomeBairro(chave);
+            if (!chavesUnicas.has(rotulo)) {
+                chavesUnicas.set(rotulo, { chave, taxa, rotulo });
+            }
+        });
+
+        Array.from(chavesUnicas.values())
+            .sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR'))
+            .forEach(({ chave, taxa, rotulo }) => {
+                const opt = document.createElement('option');
+                opt.value = chave;
+                opt.dataset.taxa = taxa;
+                opt.textContent = `${rotulo} - R$ ${Number(taxa).toFixed(2).replace('.', ',')}`;
+                inputBairro.appendChild(opt);
+            });
+
+        const optBalcao = document.createElement('option');
+        optBalcao.value = 'Balcão';
+        optBalcao.dataset.taxa = '0';
+        optBalcao.textContent = 'Balcão (Retirada)';
+        optBalcao.hidden = true;
+        inputBairro.appendChild(optBalcao);
+
+        if (valorAtual) inputBairro.value = valorAtual;
+    }
+
+    popularSelectBairros();
 
     document.querySelectorAll('input[name="tipo_pedido"]').forEach(radio => {
         radio.addEventListener('change', window.alternarTipoPedido);
@@ -190,12 +352,10 @@ document.addEventListener("DOMContentLoaded", function() {
         const tipoPedido = tipoPedidoEl ? tipoPedidoEl.value : 'entrega';
 
         taxaEntregaAtual = 0;
-        if (tipoPedido === 'entrega' && inputBairro) {
-            const bairroDigitado = normalizarTexto(inputBairro.value);
-            if (bairroDigitado.includes("cachoeira") && bairroDigitado.includes("macacos")) {
-                taxaEntregaAtual = 10;
-            } else if (tabelaTaxasEntrega.hasOwnProperty(bairroDigitado)) {
-                taxaEntregaAtual = tabelaTaxasEntrega[bairroDigitado];
+        if (tipoPedido === 'entrega' && inputBairro && inputBairro.value && inputBairro.value !== 'Balcão') {
+            const bairroSelecionado = normalizarTexto(inputBairro.value);
+            if (tabelaTaxasEntrega.hasOwnProperty(bairroSelecionado)) {
+                taxaEntregaAtual = tabelaTaxasEntrega[bairroSelecionado];
             }
         }
 
@@ -205,28 +365,36 @@ document.addEventListener("DOMContentLoaded", function() {
         if (spanTotal) spanTotal.innerText = valorFinalTotal.toFixed(2).replace('.', ',');
         if (exibicaoPix) exibicaoPix.innerText = valorFinalTotal.toFixed(2).replace('.', ',');
 
+        let textoTaxaHtml = '';
+        let classeTaxa = 'text-xs mt-1 text-gray-500';
+
+        if (tipoPedido === 'retirada') {
+            textoTaxaHtml = `Retirada no Local: <strong>Grátis (R$ 0,00)</strong>`;
+            classeTaxa = 'text-xs mt-1 text-green-600 font-semibold';
+        } else if (taxaEntregaAtual > 0) {
+            textoTaxaHtml = `Taxa de entrega: <strong>R$ ${taxaEntregaAtual.toFixed(2).replace('.', ',')}</strong>`;
+            classeTaxa = 'text-xs mt-1 text-gray-700 font-semibold';
+        } else if (inputBairro && inputBairro.value.trim() === "") {
+            textoTaxaHtml = `Selecione o bairro para calcular a taxa de entrega`;
+            classeTaxa = 'text-xs mt-1 text-gray-500';
+        } else {
+            textoTaxaHtml = `Taxa de entrega: <strong>Grátis / A combinar</strong>`;
+            classeTaxa = 'text-xs mt-1 text-green-600 font-semibold';
+        }
+
         if (spanTaxaVisual) {
-            if (tipoPedido === 'retirada') {
-                spanTaxaVisual.innerHTML = `Retirada no Local: <strong>Grátis (R$ 0,00)</strong>`;
-                spanTaxaVisual.className = "text-xs mt-1 text-green-600 font-semibold";
-            } else if (taxaEntregaAtual > 0) {
-                spanTaxaVisual.innerHTML = `Taxa de entrega: <strong>R$ ${taxaEntregaAtual.toFixed(2).replace('.', ',')}</strong>`;
-                spanTaxaVisual.className = "text-xs mt-1 text-gray-700 font-semibold";
-            } else if (inputBairro && inputBairro.value.trim() === "") {
-                spanTaxaVisual.innerHTML = `Digite o bairro para calcular a taxa de entrega`;
-                spanTaxaVisual.className = "text-xs mt-1 text-gray-500";
-            } else {
-                spanTaxaVisual.innerHTML = `Taxa de entrega: <strong>Grátis / A combinar</strong>`;
-                spanTaxaVisual.className = "text-xs mt-1 text-green-600 font-semibold";
-            }
+            spanTaxaVisual.innerHTML = textoTaxaHtml;
+            spanTaxaVisual.className = classeTaxa;
+        }
+        if (spanTaxaResumo) {
+            spanTaxaResumo.innerHTML = textoTaxaHtml;
+            spanTaxaResumo.className = `text-sm mt-1 ${classeTaxa.replace('text-xs ', '')}`;
         }
     };
 
-    if (inputQuantidade) {
-        inputQuantidade.addEventListener('input', window.gerarCamposDeItens);
-    }
+    if (inputQuantidade) inputQuantidade.addEventListener('input', window.gerarCamposDeItens);
     if (selectBebida) selectBebida.addEventListener('change', window.calcularTotalGeral);
-    if (inputBairro) inputBairro.addEventListener('input', window.calcularTotalGeral);
+    if (inputBairro) inputBairro.addEventListener('change', window.calcularTotalGeral);
 
     window.gerarCamposDeItens();
     carregarCardapioDoBanco();
@@ -238,76 +406,145 @@ document.addEventListener("DOMContentLoaded", function() {
     const telaRastreio = document.getElementById('telaRastreio');
     const containerItens = document.getElementById('containerItensDinamicos');
 
+    function abrirTelaTravaPix(dados) {
+        if (form) form.style.display = 'none';
+        if (areaPix) areaPix.style.display = 'none';
+        if (telaRastreio) telaRastreio.style.display = 'none';
+
+        let modal = document.getElementById('travaPixJacob');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'travaPixJacob';
+            modal.className = 'max-w-md mx-auto my-6 p-6 bg-white border-2 border-amber-500 rounded-2xl shadow-xl text-center';
+            document.body.appendChild(modal);
+        }
+
+        const chave = document.getElementById('chavePixTexto')?.textContent.trim() || CHAVE_PIX_JACOB;
+        const linkZap = montarLinkComprovanteZap(dados.numero, dados.nome, dados.valor, dados.titular);
+
+        modal.innerHTML = `
+            <p class="text-xs font-extrabold text-amber-700 uppercase mb-1">Pedido #${dados.numero} registrado</p>
+            <h3 class="text-xl font-bold text-gray-900 mb-2">Confirme o Pix para liberar o preparo</h3>
+            <p class="text-sm text-gray-700 mb-4">
+                Valor: <strong>R$ ${Number(dados.valor || 0).toFixed(2).replace('.', ',')}</strong><br>
+                Chave: <strong>${chave}</strong>
+                ${dados.titular ? `<br>Titular informado: <strong>${dados.titular}</strong>` : ''}
+            </p>
+            <div class="flex flex-col gap-2.5">
+                <button type="button" id="btnCopiarModalPixJacob" class="py-3 rounded-xl border border-amber-600 bg-amber-100 text-amber-900 font-bold cursor-pointer">
+                    📋 Copiar Chave Pix
+                </button>
+                <a href="${linkZap}" target="_blank" class="py-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-extrabold no-underline">
+                    📲 Enviar Comprovante no WhatsApp
+                </a>
+                <button type="button" id="btnLiberarRastreioPixJacob" class="py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold cursor-pointer">
+                    Já enviei o comprovante → Acompanhar pedido
+                </button>
+            </div>
+        `;
+
+        modal.querySelector('#btnCopiarModalPixJacob').onclick = async () => {
+            try {
+                await navigator.clipboard.writeText(chave);
+                alert('Chave Pix copiada!');
+            } catch {
+                alert('Copie a chave manualmente: ' + chave);
+            }
+        };
+
+        modal.querySelector('#btnLiberarRastreioPixJacob').onclick = () => {
+            localStorage.removeItem('pixPendenteJacobLanches');
+            modal.remove();
+            verificarStatusAnterior(dados.id);
+        };
+    }
+
+    const pixPendenteRaw = localStorage.getItem('pixPendenteJacobLanches');
     const pedidoSalvo = localStorage.getItem('meuPedidoJacobLanches');
-    if (pedidoSalvo) {
+
+    if (pixPendenteRaw) {
+        try {
+            abrirTelaTravaPix(JSON.parse(pixPendenteRaw));
+        } catch {
+            localStorage.removeItem('pixPendenteJacobLanches');
+            if (pedidoSalvo) verificarStatusAnterior(pedidoSalvo);
+        }
+    } else if (pedidoSalvo) {
         verificarStatusAnterior(pedidoSalvo);
     }
 
     async function verificarStatusAnterior(id) {
+        const travaEl = document.getElementById('travaPixJacob');
+        if (travaEl) travaEl.remove();
         if (form) form.style.display = 'none';
         if (areaPix) areaPix.style.display = 'none';
-        if (telaRastreio) telaRastreio.style.display = 'block';
+        if (telaRastreio) {
+            telaRastreio.style.display = 'block';
+            telaRastreio.classList.remove('hidden');
+        }
 
-        const { data } = await supabaseClient.from('pedidos').select('status, numero_diario').eq('id', id).single();
+        async function sincronizarStatus() {
+            const { data, error } = await supabaseClient
+                .from('pedidos')
+                .select('status, numero_diario, cliente_nome, forma_pagamento, valor_total, observacao')
+                .eq('id', id)
+                .maybeSingle();
 
-        if (data) {
-            atualizarVisualRastreio(data.status);
-            const spanNumCliente = document.getElementById('numeroPedidoCliente');
-            if (spanNumCliente && data.numero_diario) spanNumCliente.innerText = `#` + data.numero_diario;
+            if (error) return;
 
-            if (data.status === 'concluido') {
-                localStorage.removeItem('meuPedidoJacobLanches');
-                if (!document.getElementById('btnNovoPedido')) {
-                    const blocoFinal = document.createElement('div');
-                    blocoFinal.className = "text-center mt-6";
-                    blocoFinal.innerHTML = `
-                        <p class="text-green-600 font-bold mb-3">Seu pedido foi concluído! Bom apetite no Jacob Lanches!</p>
-                        <button id="btnNovoPedido" type="button" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl cursor-pointer">
-                            Fazer Novo Pedido
-                        </button>
-                    `;
-                    telaRastreio.appendChild(blocoFinal);
-                    blocoFinal.querySelector('#btnNovoPedido').addEventListener('click', () => {
-                        localStorage.removeItem('meuPedidoJacobLanches');
-                        window.location.reload();
-                    });
+            if (data) {
+                atualizarVisualRastreio(data.status);
+                const spanNumCliente = document.getElementById('numeroPedidoCliente');
+                if (spanNumCliente && data.numero_diario) spanNumCliente.innerText = `#` + data.numero_diario;
+
+                if (data.status === 'concluido') {
+                    localStorage.removeItem('meuPedidoJacobLanches');
+                    localStorage.removeItem('pixPendenteJacobLanches');
+                    if (window.__timerRastreioJacob) clearInterval(window.__timerRastreioJacob);
+                    exibirBotaoNovoPedido(telaRastreio);
                 }
             } else {
-                supabaseClient.channel('rastreio-jacob-' + id)
-                    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'pedidos', filter: 'id=eq.' + id }, payload => {
-                        const novoStatus = payload.new.status;
-                        atualizarVisualRastreio(novoStatus);
-                        if (spanNumCliente && payload.new.numero_diario) spanNumCliente.innerText = `#` + payload.new.numero_diario;
-
-                        if (novoStatus === 'concluido') {
-                            localStorage.removeItem('meuPedidoJacobLanches');
-                            if (!document.getElementById('btnNovoPedido')) {
-                                const blocoFinal = document.createElement('div');
-                                blocoFinal.className = "text-center mt-6";
-                                blocoFinal.innerHTML = `
-                                    <p class="text-green-600 font-bold mb-3">Seu pedido foi concluído! Bom apetite no Jacob Lanches!</p>
-                                    <button id="btnNovoPedido" type="button" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl cursor-pointer">
-                                        Fazer Novo Pedido
-                                    </button>
-                                `;
-                                telaRastreio.appendChild(blocoFinal);
-                                blocoFinal.querySelector('#btnNovoPedido').addEventListener('click', () => {
-                                    localStorage.removeItem('meuPedidoJacobLanches');
-                                    window.location.reload();
-                                });
-                            }
-                        }
-                    }).subscribe();
+                localStorage.removeItem('meuPedidoJacobLanches');
+                localStorage.removeItem('pixPendenteJacobLanches');
+                window.location.reload();
             }
-        } else {
-            localStorage.removeItem('meuPedidoJacobLanches');
-            window.location.reload();
         }
+
+        await sincronizarStatus();
+
+        supabaseClient
+            .channel('rastreio-jacob-' + id)
+            .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'pedidos', filter: 'id=eq.' + id }, payload => {
+                const novoStatus = payload.new.status;
+                atualizarVisualRastreio(novoStatus);
+                const spanNumCliente = document.getElementById('numeroPedidoCliente');
+                if (spanNumCliente && payload.new.numero_diario) spanNumCliente.innerText = `#` + payload.new.numero_diario;
+                if (novoStatus === 'concluido') {
+                    localStorage.removeItem('meuPedidoJacobLanches');
+                    localStorage.removeItem('pixPendenteJacobLanches');
+                    if (window.__timerRastreioJacob) clearInterval(window.__timerRastreioJacob);
+                    exibirBotaoNovoPedido(telaRastreio);
+                }
+            }).subscribe();
+
+        if (window.__timerRastreioJacob) clearInterval(window.__timerRastreioJacob);
+        window.__timerRastreioJacob = setInterval(sincronizarStatus, 5000);
     }
 
     if (form) {
         form.addEventListener('submit', async function(event) {
             event.preventDefault();
+
+            const formaPagamento = document.getElementById('paymentMethod').value;
+            const ehPix = formaPagamento && formaPagamento.toLowerCase().includes('pix');
+
+            if (ehPix) {
+                const checkPix = document.getElementById('pixConfirmadoCliente');
+                if (checkPix && !checkPix.checked) {
+                    alert("Por favor, confirme que o pedido só será confirmado após o envio do comprovante.");
+                    return;
+                }
+            }
 
             const tipoPedidoEl = document.querySelector('input[name="tipo_pedido"]:checked');
             const ehRetirada = tipoPedidoEl && tipoPedidoEl.value === 'retirada';
@@ -316,9 +553,10 @@ document.addEventListener("DOMContentLoaded", function() {
             const telefoneCliente = document.getElementById('clientPhone')?.value.trim() || '';
             const quantidade = document.getElementById('itemQuantity').value;
             const endereco = ehRetirada ? 'Retirada no Balcão' : document.getElementById('clientAddress').value.trim();
-            const bairro = ehRetirada ? 'Balcão' : document.getElementById('clientNeighborhood').value.trim();
+            const bairroBruto = document.getElementById('clientNeighborhood').value.trim();
+            const bairro = ehRetirada ? 'Balcão' : formatarNomeBairro(bairroBruto);
             const taxaFinal = ehRetirada ? 0 : taxaEntregaAtual;
-            const formaPagamento = document.getElementById('paymentMethod').value;
+            const titularPix = ehPix ? (document.getElementById('pixTitular')?.value.trim() || '') : '';
 
             let itensArray = [];
             let adicionaisArray = [];
@@ -338,7 +576,10 @@ document.addEventListener("DOMContentLoaded", function() {
             const saborFinal = itensArray.join(' | ');
             const bordaFinal = adicionaisArray.join(' | ');
             const bebidaEscolhida = document.getElementById('itemBebida').value;
-            const obs = document.getElementById('itemObservacao')?.value.trim() || 'Nenhuma';
+            const obsBase = document.getElementById('itemObservacao')?.value.trim() || '';
+            const obs = titularPix
+                ? `Titular Pix: ${titularPix}${obsBase ? ' | ' + obsBase : ''}`
+                : (obsBase || 'Nenhuma');
 
             const botaoEnvio = form.querySelector('.btn-checkout');
             if (botaoEnvio) {
@@ -380,7 +621,20 @@ document.addEventListener("DOMContentLoaded", function() {
             } else {
                 const pedidoId = data[0].id;
                 localStorage.setItem('meuPedidoJacobLanches', pedidoId);
-                verificarStatusAnterior(pedidoId);
+
+                if (ehPix) {
+                    const dadosPix = {
+                        id: pedidoId,
+                        numero: proximoNumero,
+                        nome: nomeCliente,
+                        valor: valorFinalTotal,
+                        titular: titularPix
+                    };
+                    localStorage.setItem('pixPendenteJacobLanches', JSON.stringify(dadosPix));
+                    abrirTelaTravaPix(dadosPix);
+                } else {
+                    verificarStatusAnterior(pedidoId);
+                }
             }
         });
     }

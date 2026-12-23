@@ -89,11 +89,15 @@
                     <input type="text" id="clientAddress" required placeholder="Ex: Rua Capitão Felipe, 120"
                         class="w-full p-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none">
                 </div>
+
+                <!-- Bairro (Mantido) -->
                 <div>
                     <label for="clientNeighborhood" class="block text-sm font-semibold text-gray-700 mb-1">Bairro (Ubatuba) *</label>
-                    <input type="text" id="clientNeighborhood" required placeholder="Ex: Ipiranguinha, Centro..."
-                        class="w-full p-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500 outline-none">
-                    <p id="textoTaxaEntrega" class="text-xs mt-1 text-gray-500">Digite o bairro para calcular a taxa de entrega</p>
+                    <select id="clientNeighborhood" required
+                        class="w-full p-2.5 border border-gray-300 rounded-xl bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                        <option value="" disabled selected>Selecione o bairro...</option>
+                    </select>
+                    <p id="textoTaxaEntrega" class="text-xs mt-1 text-gray-500">Selecione o bairro para calcular a taxa de entrega</p>
                 </div>
             </div>
 
@@ -114,8 +118,9 @@
                     <option value="Sem Bebida" data-preco="0">Sem bebida extra</option>
                     <option value="Coca-Cola Lata 350ml" data-preco="6">Coca-Cola Lata 350ml - R$ 6,00</option>
                     <option value="Guaraná Antarctica Lata 350ml" data-preco="6">Guaraná Antarctica Lata 350ml - R$ 6,00</option>
-                    <option value="Coca-Cola 2 Litros" data-preco="15">Coca-Cola 2 Litros - R$ 15,00</option>
-                    <option value="Suco Natural 500ml" data-preco="10">Suco Natural 500ml - R$ 10,00</option>
+                    <option value="Guaraná Antarctica 1 Litro" data-preco="10">Guaraná Antarctica 1 Litro - R$ 10,00</option>
+                    <option value="Coca-Cola 2 Litros" data-preco="10">Coca-Cola 1 Litros - R$ 10,00</option>
+                    
                 </select>
             </div>
 
@@ -135,9 +140,28 @@
                     <option value="Dinheiro">Dinheiro</option>
                 </select>
 
-                <div id="areaPix" style="display: block;" class="mt-3 p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-sm">
-                    <p class="font-bold text-amber-900">Chave Pix Jacob Lanches: <span class="underline">00.000.000/0001-00</span></p>
+                <div id="areaPix" style="display: block;" class="mt-3 p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-sm space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="font-bold text-amber-900">
+                            Chave Pix Jacob Lanches: <span id="chavePixTexto" class="underline select-all">12991870761</span>
+                        </p>
+                        <button type="button" id="btnCopiarPix"
+                            class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg text-xs cursor-pointer">
+                            📋 Copiar Chave
+                        </button>
+                    </div>
                     <p class="text-gray-700 mt-1">Valor a transferir: <strong>R$ <span id="valorPixExibicao">0,00</span></strong></p>
+                    <div>
+                        <label for="pixTitular" class="block text-xs font-semibold text-gray-700 mb-1">
+                            Nome de quem vai fazer o Pix (se for diferente do pedido)
+                        </label>
+                        <input type="text" id="pixTitular" placeholder="Ex: Maria Silva (mãe)"
+                            class="w-full p-2 border border-amber-300 rounded-lg bg-white text-sm">
+                    </div>
+                    <label class="flex items-start gap-2 text-xs text-gray-800 cursor-pointer">
+                        <input type="checkbox" id="pixConfirmadoCliente" class="mt-0.5 accent-amber-600">
+                        <span>estou ciente de que meu pedido só sera confirmado apos envio do comprovante clicando em fazer pedido</span>
+                    </label>
                 </div>
             </div>
 
@@ -146,6 +170,7 @@
                 <div>
                     <span class="text-xs uppercase tracking-wider text-gray-400">Total do Pedido</span>
                     <p class="text-2xl font-extrabold text-amber-400">R$ <span id="valorTotalExibicao">0,00</span></p>
+                    <p id="textoTaxaEntregaResumo" class="text-xs text-gray-300 mt-0.5">Taxa de entrega: <strong>Calculando bairro...</strong></p>
                 </div>
                 <button type="submit" class="btn-checkout w-full sm:w-auto bg-amber-500 hover:bg-amber-400 text-gray-950 font-extrabold px-6 py-3.5 rounded-xl shadow-md transition cursor-pointer">
                     <span>Enviar Pedido</span>
